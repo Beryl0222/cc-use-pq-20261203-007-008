@@ -6,6 +6,7 @@ import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import type {seal} from '../src/artifact/run.js';
+import type {crossStationFit} from '../src/analysis/stations.js';
 import {digest} from '../src/artifact/canonical.js';
 import {example,forced} from './support.js';
 
@@ -71,7 +72,21 @@ export async function acceptance() {
     wrong=invoke(['verify',file('altered')]);
     a.equal(wrong.status,2);
     a.equal(JSON.parse(wrong.stdout).equal,false);
-    return {converged:r.state,sweeps:r.sweeps,residual:r.residual,derivative:tangent.error,replayed:true};
+    const stations=JSON.parse(await readFile(new URL('../../examples/stations.json',import.meta.url),'utf8'));
+    await put('stations',stations);
+    const cross=run('fitStations',file('stations'),file('cross-fit'));
+    a.equal(cross.scope,'cross-station');
+    a.equal(cross.improved,true);
+    a.ok(cross.rounds>0);
+    const crossFit=await get<ReturnType<typeof crossStationFit>>('cross-fit');
+    a.equal(crossFit.common.find(row=>row.feature==='cold')?.shareable,true);
+    a.equal(crossFit.influence?.isolated,true);
+    await put('cross-checkpoint',crossFit.checkpoint);
+    await put('cross-options',{});
+    const resumed=run('fitStations',file('stations'),file('cross-more'),file('cross-options'),file('cross-checkpoint'));
+    a.equal(resumed.rounds,cross.rounds);
+    return {converged:r.state,sweeps:r.sweeps,residual:r.residual,derivative:tangent.error,
+      replayed:true,crossImproved:cross.improved};
   } finally {
     await rm(root,{recursive:true,force:true});
   }

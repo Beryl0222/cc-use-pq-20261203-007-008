@@ -5,6 +5,7 @@ import {canonical} from './artifact/canonical.js';
 import {distinguish,read,save} from './artifact/files.js';
 import {fromArtifact,replay,seal,solve} from './artifact/run.js';
 import {fit} from './analysis/calibrate.js';
+import {crossStationFit} from './analysis/stations.js';
 import {frontier} from './analysis/frontier.js';
 import {identification} from './analysis/identification.js';
 import {reportObservations} from './analysis/observations.js';
@@ -86,6 +87,16 @@ const methods = {
     const out=fit(p,config,await read(request),await optional(checkpoint));
     await save(output,out);
     return {state:out.status,loss:out.loss,rounds:out.checkpoint.rounds};
+  },
+  async fitStations(args:string[]) {
+    count(args,2,4);
+    const [request,output,options,checkpoint]=args;
+    distinguish(output,request,options,checkpoint);
+    const config=options===undefined?undefined:readRules(await read(options));
+    const out=crossStationFit(await read(request),await optional(checkpoint),config);
+    await save(output,out);
+    return {status:out.status,rounds:out.checkpoint.rounds,
+      improved:out.evidence.improved,scope:out.evidence.state};
   },
   async compare(args:string[]) {
     count(args,3,4);
@@ -191,6 +202,7 @@ const help=[
   'direction PROBLEM REQUEST OUTPUT',
   'adjoint PROBLEM REQUEST OUTPUT',
   'fit PROBLEM REQUEST OUTPUT [RULES] [CHECKPOINT]',
+  'fitStations REQUEST OUTPUT [RULES] [CHECKPOINT]',
   'compare A B OUTPUT [MINIMUM_CHANGE]',
   'range PROBLEM QUERY OUTPUT',
   'frontier PROBLEM REQUEST OUTPUT [RULES]',

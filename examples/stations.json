@@ -1,0 +1,73 @@
+{
+  "stations": [
+    {
+      "name": "east",
+      "problem": {
+        "name": "east-yard",
+        "left": [{"id": "a", "group": "yard-east", "mass": 1}, {"id": "b", "group": "yard-east", "mass": 1}],
+        "right": [{"id": "x", "group": "line-north", "mass": 1}, {"id": "y", "group": "line-south", "mass": 1}],
+        "features": ["cold", "common"],
+        "coefficients": [0, 0],
+        "temperature": 1,
+        "arcs": [
+          {"id": "ax", "from": "a", "to": "x", "base": 0, "feature": [1, 1]},
+          {"id": "ay", "from": "a", "to": "y", "base": 2, "feature": [0, 1]},
+          {"id": "bx", "from": "b", "to": "x", "base": 2, "feature": [0, 1]},
+          {"id": "by", "from": "b", "to": "y", "base": 0, "feature": [1, 1]}
+        ]
+      },
+      "observations": [
+        {"arc": "ax", "value": 0.6, "weight": 1, "source": "east-1"},
+        {"arc": "by", "value": 0.6, "weight": 1, "source": "east-2"}
+      ]
+    },
+    {
+      "name": "west",
+      "problem": {
+        "name": "west-yard",
+        "left": [{"id": "a", "group": "yard-west", "mass": 1}, {"id": "b", "group": "yard-west", "mass": 1}],
+        "right": [{"id": "x", "group": "line-north", "mass": 1}, {"id": "y", "group": "line-south", "mass": 1}],
+        "features": ["idle", "common"],
+        "coefficients": [0, 0],
+        "temperature": 1,
+        "arcs": [
+          {"id": "ax", "from": "a", "to": "x", "base": 0, "feature": [1, 1]},
+          {"id": "ay", "from": "a", "to": "y", "base": 2, "feature": [0, 1]},
+          {"id": "bx", "from": "b", "to": "x", "base": 2, "feature": [0, 1]},
+          {"id": "by", "from": "b", "to": "y", "base": 0, "feature": [1, 1]}
+        ]
+      },
+      "features": {"idle": "cold"},
+      "observations": [
+        {"arc": "ax", "value": 0.55, "weight": 1, "source": "west-1"},
+        {"arc": "by", "value": 0.6, "weight": 1, "source": "west-2"}
+      ]
+    },
+    {
+      "name": "north",
+      "problem": {
+        "name": "north-yard",
+        "left": [{"id": "a", "group": "yard-north", "mass": 1}, {"id": "b", "group": "yard-north", "mass": 1}],
+        "right": [{"id": "x", "group": "line-north", "mass": 1}, {"id": "y", "group": "line-south", "mass": 1}],
+        "features": ["idle", "common"],
+        "coefficients": [0, 0],
+        "temperature": 1,
+        "arcs": [
+          {"id": "ax", "from": "a", "to": "x", "base": 0, "feature": [1, 1]},
+          {"id": "ay", "from": "a", "to": "y", "base": 2, "feature": [0, 1]},
+          {"id": "bx", "from": "b", "to": "x", "base": 2, "feature": [0, 1]},
+          {"id": "by", "from": "b", "to": "y", "base": 0, "feature": [1, 1]}
+        ]
+      },
+      "features": {"idle": "cold"},
+      "observations": [
+        {"arc": "ax", "value": 0.6, "weight": 1, "source": "north-1", "future": true},
+        {"arc": "by", "value": 0.6, "weight": 1, "source": "north-2", "future": true}
+      ]
+    }
+  ],
+  "localRidge": 0.001,
+  "rounds": 40,
+  "evaluations": 400,
+  "change": {"station": "east", "feature": "cold", "delta": 0.4, "kind": "local"}
+}

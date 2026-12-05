@@ -7,7 +7,8 @@
 ```sh
 npm run build
 npm start -- solve examples/transfer.json /tmp/transfer.json
-npm start -- verify /tmp/transfer.json
+npm start -- fitStations examples/stations.json /tmp/stations.json
+npm start -- verify /tmp/stations.json
 npm start -- direction examples/transfer.json examples/direction.json /tmp/transfer-direction.json
 npm test
 npm run acceptance
@@ -26,6 +27,7 @@ npm run acceptance
 - `direction` 比较成本方向解析结果、有限差分与转置内积。接收 `costDirection` 及可选的 `seed`、`step`、`solve`、`linear`。
 - `adjoint` 接收 `seed` 及可选的 `solve`、`linear`，返回连接及特征方向。被约束抵消的公共特征方向为零。
 - `fit` 接收 `observations` 数组，每项含 `arc`、`value`、`weight`，可同时指定系数界限、正则、步长和求解次数。断点可以继续迭代。更改观测或者代价基线后重新拟合。
+- `fitStations` 接收 `stations` 数组，每站有 `name`、`problem`、可选的 `observations` 和 `features`。各站保留自己的允许边、边际与特征口径（`features` 把本站标签映射到公共口径），同名坐标才可能共享。每项观测另有 `source` 与 `future`。只有独立来源在足够场站上都有的坐标才作为公共参数；其余坐标留在该站地方偏移里，公共参数与地方偏移同时拟合，地方偏移按 `localRidge` 收缩。`holdout.sources` 指定按来源保留的独立批次，`holdout.fraction` 按 `seed` 抽取。同一来源跨站复述只算一份证据，不进入改善汇总；同一来源同时含已见与未来读数、或只有未来读数时整组不出现在拟合里，只作事后证据。同一场站没有配对观测时沿用该站原有代价重算分配，不借用其他站货量。`change` 给出 `station`、`feature`、`delta`，`kind` 为 `local` 时只允许本场站代价移动，为 `common` 时按声明影响所有站；报告逐站列出代价变化量、外溢场站与是否可作证据。检查点只续算轮数，可以不改变其他选项。报告的 `evidence.state` 为 `cross-station` 时才代表未参与拟合的站有独立来源读数；`improved` 只在这样的场站存在、且这些独立来源上的偏差比初始口径更小时为真。`evidence.sources.quarantined` 与 `duplicated` 列出被排除或被降级为普通训练用的同源记录。
 - `observations` 和 `identify` 接收 `probes`，每条有 `name`、`arcs`、`measured`、`variance`。读数可以缺省成 `null`。共同边的读数在偏差报告中单列，辨识以给定有效观测额外报告局部雅可比的秩。
 - `price` 对照不带熵的最小运输代价，核对温度变化的边量响应。`trace` 接受 `low`、`high`、`points`。
 - `closures` 接收若干带名称的断边组，分别从相同的未执行计划重新求解。`frontier` 批量比较参数；`select` 对每组结果应用调用方的上下界后保留互不压倒的候选。
